@@ -16,7 +16,7 @@ Solución de inteligencia artificial lista para producción con prácticas de **
 ## 2. Estructura del repositorio
 
 ```text
-FraudGuard_MLOps_FaseIV/
+FraudGuard_MLOps_FaseIII/
 ├── .github/workflows/ci-cd.yml             # Pipeline automatizado MLOps + GitOps
 ├── backend/
 │   ├── config.py                           # Parámetros y umbrales centralizados
