@@ -7,23 +7,20 @@ async function checkApi() {
   try {
     const response = await fetch(`${API_URL}/health`);
     if (!response.ok) throw new Error("API no disponible");
-    statusEl.textContent = "API conectada";
+    const data = await response.json();
+    statusEl.textContent = `API activa · Modelo ${data.modelo_version} (SHA: ${data.artifact_sha256})`;
     document.querySelector(".dot").style.background = "#20a36b";
   } catch {
-    statusEl.textContent = "API desconectada: inicia el backend";
+    statusEl.textContent = "API desconectada: inicia uvicorn backend.app:app";
   }
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const transaction_id = document.getElementById("txnId").value.trim() || null;
   const monto = Number(document.getElementById("monto").value);
   const hora = Number(document.getElementById("hora").value);
   const pais_riesgoso = Number(document.getElementById("pais").value);
-
-  if (!(monto > 0 && monto <= 1000000) || hora < 0 || hora > 24) {
-    alert("Verifica que el monto sea mayor que 0 y la hora esté entre 0 y 24.");
-    return;
-  }
 
   button.disabled = true;
   button.textContent = "Analizando…";
@@ -31,7 +28,7 @@ form.addEventListener("submit", async (event) => {
     const response = await fetch(`${API_URL}/predict`, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({monto, hora, pais_riesgoso})
+      body: JSON.stringify({transaction_id, monto, hora, pais_riesgoso})
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Error de la API");
@@ -40,18 +37,17 @@ form.addEventListener("submit", async (event) => {
     const label = document.getElementById("resultLabel");
     label.textContent = data.resultado;
     label.className = `result-label ${data.prediccion === 1 ? "danger" : "safe"}`;
-    document.getElementById("probability").textContent =
-      `${(data.probabilidad_fraude * 100).toFixed(1)}%`;
+    document.getElementById("probability").textContent = `${(data.probabilidad_fraude * 100).toFixed(1)}%`;
     document.getElementById("risk").textContent = data.nivel_riesgo;
-    document.getElementById("meterFill").style.width =
-      `${Math.max(0, Math.min(100, data.probabilidad_fraude * 100))}%`;
+    document.getElementById("factors").textContent = data.factores_clave.join(", ");
+    document.getElementById("meterFill").style.width = `${Math.max(0, Math.min(100, data.probabilidad_fraude * 100))}%`;
     document.getElementById("explanation").textContent =
-      `Predicción generada por el modelo. Umbral de referencia para riesgo alto: ${data.umbral_referencia}.`;
-  } catch (error) {
-    alert(`No se pudo analizar la transacción: ${error.message}`);
+      `Request ID: ${data.request_id} · Modelo: ${data.modelo_version} · Umbral: ${data.umbral_referencia} · Latencia: ${data.latencia_ms} ms`;
+  } catch (err) {
+    alert(err.message);
   } finally {
     button.disabled = false;
-    button.textContent = "Analizar transacción";
+    button.textContent = "Ejecutar inferencia auditada";
   }
 });
 

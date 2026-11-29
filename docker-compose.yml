@@ -1,7 +1,13 @@
 services:
   api:
     build: .
-    container_name: api-fraude
+    container_name: fraudguard-mlops-api
     ports:
       - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DECISION_THRESHOLD=0.45
+      - LATENCY_SLO_MS=50.0
+    volumes:
+      - ./monitoring:/app/monitoring
     restart: unless-stopped

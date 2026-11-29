@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraudguard-mlops-api
+  namespace: mlops-staging
+  labels:
+    app: fraudguard-mlops
+    tier: inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fraudguard-mlops
+  template:
+    metadata:
+      labels:
+        app: fraudguard-mlops
+        model-version: v2.0.0
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/jesushr/fraudguard-mlops:v2.0.0-staging
+          ports:
+            - containerPort: 8000
+          env:
+            - name: ENVIRONMENT
+              value: "staging"
+            - name: DECISION_THRESHOLD
+              value: "0.45"
+            - name: LATENCY_SLO_MS
+              value: "50.0"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10

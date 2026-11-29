@@ -1,4 +1,4 @@
-name: MLOps CI/CD Pipeline
+name: MLOps & GitOps End-to-End Pipeline
 
 on:
   push:
@@ -6,45 +6,99 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+  packages: write
+
+env:
+  IMAGE_NAME: fraudguard-mlops
+  PYTHON_VERSION: "3.10"
+
 jobs:
-  test-and-validate:
+  ci-code-data-model-validation:
+    name: 1. CI - Pruebas de Código, Datos y Quality Gate del Modelo
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
+      - name: Configurar Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
 
-      - name: Install dependencies
+      - name: Instalar dependencias de backend y testing
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
           pip install pytest httpx
 
-      - name: Run automated data & code tests
+      - name: Ejecutar entrenamiento reproducible y Quality Gates (F1 >= 0.92, ROC-AUC >= 0.97)
         env:
           PYTHONPATH: .
         run: |
-          pytest tests/ -v
+          python backend/modelo_fraude.py
 
-  build-and-deploy:
-    needs: test-and-validate
+      - name: Ejecutar suite automatizada de pruebas (API, Esquema de Datos, Drift y Regresión)
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest tests/ -v --tb=short
+
+      - name: Subir artefacto y metadatos del modelo validado
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-model-bundle
+          path: |
+            backend/model.pkl
+            backend/model_metadata.json
+            models/registry/
+
+  build-and-smoke-test:
+    name: 2. Build Contenedor Inmutable & Smoke Test
+    needs: ci-code-data-model-validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Descargar artefacto de modelo validado
+        uses: actions/download-artifact@v4
+        with:
+          name: validated-model-bundle
+
+      - name: Construir imagen Docker etiquetada con SHA
+        run: |
+          docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} -t ${{ env.IMAGE_NAME }}:latest .
+
+      - name: Smoke Test en contenedor aislado (/health, /model/info, /predict, /metrics)
+        run: |
+          docker run -d -p 8000:8000 --name smoke-fraudguard ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          sleep 4
+          curl -f http://localhost:8000/health
+          curl -f http://localhost:8000/model/info
+          curl -f -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"monto": 950, "hora": 2, "pais_riesgoso": 1}'
+          curl -f http://localhost:8000/metrics
+          docker stop smoke-fraudguard
+
+  gitops-declarative-release:
+    name: 3. CD / GitOps - Actualización Declarativa de Manifiesto de Producción
+    needs: build-and-smoke-test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: Build Docker image
+      - name: Actualizar tag de imagen inmutable en manifiesto GitOps
         run: |
-          docker build -t fraud-detection-mlops:${{ github.sha }} -t fraud-detection-mlops:latest .
-
-      - name: Smoke test container
-        run: |
-          docker run -d -p 8000:8000 --name test-api fraud-detection-mlops:latest
-          sleep 5
-          curl -f http://localhost:8000/health || exit 1
-          docker stop test-api
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          sed -i "s|image: ghcr.io/jesushr/fraudguard-mlops:.*|image: ghcr.io/jesushr/fraudguard-mlops:v2.0.0-${SHORT_SHA}|g" gitops/overlays/production/deployment.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet gitops/overlays/production/deployment.yaml; then
+            git add gitops/overlays/production/deployment.yaml
+            git commit -m "chore(gitops): promover imagen v2.0.0-${SHORT_SHA} a production [skip ci]"
+            git push
+          fi

@@ -1,0 +1,62 @@
+{
+  "model_name": "fraud_random_forest",
+  "model_version": "v2.0.0",
+  "trained_at_utc": "2026-11-29T22:03:51.133691+00:00",
+  "dataset_hash": "6980ce6093830087",
+  "dataset_rows": 5000,
+  "features": [
+    "monto",
+    "hora",
+    "pais_riesgoso",
+    "es_madrugada",
+    "ratio_monto_alto",
+    "interaccion_nocturna"
+  ],
+  "hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": 10,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "decision_threshold": 0.45,
+  "baseline_comparison_threshold_0_50": {
+    "threshold": 0.5,
+    "accuracy": 0.9872,
+    "precision": 0.9847,
+    "recall": 0.9908,
+    "f1_score": 0.9877,
+    "roc_auc": 0.9845,
+    "confusion_matrix": {
+      "tn": 589,
+      "fp": 10,
+      "fn": 6,
+      "tp": 645
+    },
+    "estimated_operational_cost_usd": 1050.0
+  },
+  "production_metrics": {
+    "threshold": 0.45,
+    "accuracy": 0.9872,
+    "precision": 0.9847,
+    "recall": 0.9908,
+    "f1_score": 0.9877,
+    "roc_auc": 0.9845,
+    "confusion_matrix": {
+      "tn": 589,
+      "fp": 10,
+      "fn": 6,
+      "tp": 645
+    },
+    "estimated_operational_cost_usd": 1050.0
+  },
+  "baseline_feature_stats": {
+    "monto_mean": 595.3125,
+    "monto_std": 344.8335,
+    "hora_mean": 12.0026,
+    "pais_riesgoso_rate": 0.2157,
+    "fraud_base_rate": 0.5205
+  },
+  "artifact_sha256": "0af5ea568b3e3ce85e5f4d8fea927bef77424cad9292d0c2e4ebc23a7c97cf5e",
+  "status": "promoted_to_production"
+}
