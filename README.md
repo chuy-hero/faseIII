@@ -1,5 +1,6 @@
 # FraudGuard MLOps · Pipeline Automatizado de Detección de Fraude (Fase III)
 
+
 Solución de inteligencia artificial lista para producción con prácticas de **MLOps**, **GitOps**, versionado inmutable de artefactos, auditoría JSONL, observabilidad de SLO y monitoreo de *Data Drift*.
 
 ## 1. Evolución arquitectónica frente a Fase III
