@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/jesushr/fraudguard-mlops:v2.0.0-92a585e
+          image: ghcr.io/jesushr/fraudguard-mlops:v2.0.0-89a621d
           ports:
             - containerPort: 8000
           env:
