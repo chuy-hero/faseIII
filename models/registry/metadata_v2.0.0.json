@@ -1,7 +1,7 @@
 {
   "model_name": "fraud_random_forest",
   "model_version": "v2.0.0",
-  "trained_at_utc": "2026-11-29T22:03:51.133691+00:00",
+  "trained_at_utc": "2026-11-29T23:43:55.692893+00:00",
   "dataset_hash": "6980ce6093830087",
   "dataset_rows": 5000,
   "features": [
@@ -26,7 +26,7 @@
     "precision": 0.9847,
     "recall": 0.9908,
     "f1_score": 0.9877,
-    "roc_auc": 0.9845,
+    "roc_auc": 0.9825,
     "confusion_matrix": {
       "tn": 589,
       "fp": 10,
@@ -41,7 +41,7 @@
     "precision": 0.9847,
     "recall": 0.9908,
     "f1_score": 0.9877,
-    "roc_auc": 0.9845,
+    "roc_auc": 0.9825,
     "confusion_matrix": {
       "tn": 589,
       "fp": 10,
@@ -57,6 +57,6 @@
     "pais_riesgoso_rate": 0.2157,
     "fraud_base_rate": 0.5205
   },
-  "artifact_sha256": "0af5ea568b3e3ce85e5f4d8fea927bef77424cad9292d0c2e4ebc23a7c97cf5e",
+  "artifact_sha256": "0f82913f4c066da26f1afc246ea059b10c7da0871b56154aba018df86f2e1f0d",
   "status": "promoted_to_production"
 }

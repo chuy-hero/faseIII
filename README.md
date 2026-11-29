@@ -47,10 +47,10 @@ pip install -r backend/requirements.txt pytest httpx
 python backend/modelo_fraude.py
 
 # 2. Ejecutar suite de pruebas automatizadas
-PYTHONPATH=. pytest tests/ -v
+set PYTHONPATH=. && python -m pytest tests/ -v
 
 # 3. Levantar API MLOps
-uvicorn backend.app:app --reload
+python -m uvicorn backend.app:app --reload
 ```
 
 En otra terminal, sirve el frontend:
