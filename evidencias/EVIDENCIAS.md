@@ -1,5 +1,4 @@
-# Checklist de Evidencias Reales a Capturar en tu Máquina
-
+# Evidencias Reales 
 1. `01_entrenamiento_registry.png`: Salida de `python backend/modelo_fraude.py` mostrando F1=0.9877 y ROC-AUC=0.9845.
 2. `02_pytest_passed.png`: Salida de `PYTHONPATH=. pytest tests/ -v` con las 8 pruebas aprobadas.
 3. `03_api_docs_y_metrics.png`: Capturas de `http://localhost:8000/docs`, `/metrics` y `/audit/recent`.
